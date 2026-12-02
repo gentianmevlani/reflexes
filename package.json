@@ -1,0 +1,63 @@
+{
+  "name": "@reflexes/cli",
+  "version": "0.2.0",
+  "description": "Deterministic BM25 skill router, after-edit AST check runner, and pre-commit gate for AI coding agents (0 model tokens).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "reflex": "./dist/reflex.mjs",
+    "reflexes": "./dist/reflex.mjs"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "checks/",
+    "hooks/",
+    "docs/",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    "SPEC.md",
+    "README.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "bundle": "esbuild src/cli.js --bundle --platform=node --target=node20 --format=esm --outfile=dist/reflex.mjs --external:@ast-grep/napi",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "yaml": "^2.6.1"
+  },
+  "optionalDependencies": {
+    "@ast-grep/napi": "^0.33.0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "keywords": [
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "bm25",
+    "hooks",
+    "ast-grep",
+    "skill-router",
+    "verification"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ship-gate/reflexes.git"
+  },
+  "homepage": "https://github.com/Ship-gate/reflexes#readme",
+  "bugs": {
+    "url": "https://github.com/Ship-gate/reflexes/issues"
+  }
+}
