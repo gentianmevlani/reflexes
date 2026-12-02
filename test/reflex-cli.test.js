@@ -38,7 +38,8 @@ test('bundled dist/reflex.mjs supports --version, --help, route, and idempotent 
   );
 
   const ver = execFileSync(process.execPath, [DIST_BIN, '--version'], { cwd: repo, env, encoding: 'utf8' }).trim();
-  assert.equal(ver, '0.2.0');
+  const pkgVer = JSON.parse(fs.readFileSync(path.join(PKG_DIR, 'package.json'), 'utf8')).version;
+  assert.equal(ver, pkgVer);
 
   const help = execFileSync(process.execPath, [DIST_BIN, '--help'], { cwd: repo, env, encoding: 'utf8' });
   assert.match(help, /reflex init/);

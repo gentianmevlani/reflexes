@@ -50,6 +50,9 @@ Aggregates `~/.reflex/log.jsonl` across sessions and prints per-skill counts:
 - `organic`: Times loaded by the agent without prior surfacing
 - `gated`: Times a `require_before` gate blocked a command or `@stop`
 
+### `reflex mcp`
+Starts the Model Context Protocol (MCP) server over stdio (newline-delimited JSON-RPC 2.0) exposing `reflex_route`, `reflex_check`, `reflex_compile`, and `reflex_report`.
+
 ### `reflex install`
 Prints the raw Claude Code `hooks` JSON block to `stdout` without touching any file on disk.
 

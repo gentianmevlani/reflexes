@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.gentianmevlani/reflexes",
+  "title": "Reflexes",
+  "description": "Zero-token BM25 skill router and example-proven AST check runner for AI coding agents.",
+  "repository": {
+    "url": "https://github.com/gentianmevlani/reflexes",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@reflexes/cli",
+      "version": "0.3.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the Reflexes MCP server over stdio"
+        }
+      ]
+    }
+  ]
+}

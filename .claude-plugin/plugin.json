@@ -1,6 +1,6 @@
 {
   "name": "reflexes",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reflexes: deterministic BM25 skill router, after-edit AST check runner, and pre-commit gate for Claude Code (0 model tokens).",
   "license": "Apache-2.0"
 }

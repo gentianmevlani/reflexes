@@ -13,8 +13,9 @@ import { loadIndex, saveIndex, loadSession, saveSession, readLog, reflexHome, in
 import * as claudeCode from './adapters/claude-code.js';
 import { loadCheckFiles, validateCheck, checkFile, formatFindings } from './checks.js';
 import { generateChecks, writeCheckFile } from './generate.js';
+import { serve } from './mcp.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const SELF_FILE = fileURLToPath(import.meta.url);
 const PKG_ROOT = path.resolve(path.dirname(SELF_FILE), '..');
 
@@ -177,6 +178,7 @@ Usage:
   reflex checks validate                Verify every check fires on examples.bad and stays silent on examples.good
   reflex checks generate <skill-id>     Compile prose SKILL.md rules into example-proven checks [--out dir]
   reflex report [--top N]               Measure surfaced vs used vs forgotten skills across sessions
+  reflex mcp                            Start the MCP server over stdio (route, check, compile, report)
   reflex install                        Print raw Claude Code hook JSON to stdout (never edits files)
   reflex hook claude-code               Hook entrypoint (reads hook event JSON on stdin)
   reflex --version | --help`);
@@ -296,6 +298,11 @@ async function main() {
       }
       break;
     }
+
+    case 'mcp':
+      // stdout is the JSON-RPC channel: compile must stay quiet.
+      serve({ compile: (cwd) => doCompile({ quiet: true, cwd }), version: VERSION });
+      break;
 
     case 'install': {
       const conf = claudeCode.hooksConfig(`node "${SELF_FILE}" hook claude-code`);
