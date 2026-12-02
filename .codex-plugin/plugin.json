@@ -1,6 +1,6 @@
 {
   "name": "reflexes",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Reflexes: deterministic BM25 skill router and pre-commit gate for AI coding agents.",
   "license": "Apache-2.0"
 }

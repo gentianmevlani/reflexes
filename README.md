@@ -35,6 +35,37 @@ Because `reflex init` copies a self-contained `.reflex/bin/reflex.mjs` router in
 
 ---
 
+## MCP Server (`reflex mcp`)
+
+Expose skill routing and validated checks to any MCP client (Claude Code, Codex, Cursor, Windsurf, Zed, Claude Desktop) over stdio:
+
+```sh
+# Claude Code
+claude mcp add reflexes -- npx -y @reflexes/cli mcp
+```
+
+Or add to `.mcp.json` / `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "reflexes": {
+      "command": "npx",
+      "args": ["-y", "@reflexes/cli", "mcp"]
+    }
+  }
+}
+```
+
+| Tool | Description |
+|---|---|
+| `reflex_route` | Rank installed `SKILL.md` files against a task prompt with deterministic BM25 (0 model tokens) |
+| `reflex_check` | Run example-proven AST/regex skill checks on edited files |
+| `reflex_compile` | Rescan installed skills and plugins and rebuild `~/.reflex/index.json` |
+| `reflex_report` | Show surfaced, used, forgotten, and organic skill usage across sessions |
+
+---
+
 ## Quick Walkthrough
 
 ```sh
