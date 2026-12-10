@@ -1,22 +1,16 @@
 # Reflexes (`@reflexes/cli`)
 
-```text
-╒═══════╗ ╒═══════╗ ╒═══════╗ ╒══╗      ╒═══════╗ ╒══╗  ╒══╗ ╒═══════╗ ╒═══════╗
-│ ╓───┐ ║ │ ╓─────╜ │ ╓─────╜ │  ║      │ ╓─────╜ └┐ ╚╗╒╛ ╓╜ │ ╓─────╜ │ ╓─────╜
-│ ╚═══╛ ║ │ ╠════╗  │ ╠════╗  │  ║      │ ╠════╗   └┐ ╚╛ ╓╜  │ ╠════╗  │ ╚═════╗
-│ ╓──┐ ╓╜ │ ╓────╜  │ ╓────╜  │  ║      │ ╓────╜   ╒╛ ╓┐ ╚╗  │ ╓────╜  └─────┐ ║
-│ ║  │ ╚╗ │ ╚═════╗ │ ║       │  ╚════╗ │ ╚═════╗ ╒╛ ╓╜└┐ ╚╗ │ ╚═════╗ ╒═════╛ ║
-└─╜  └──╜ └───────╜ └─╜       └───────╜ └───────╜ └──╜  └──╜ └───────╜ └───────╜
-```
-
 **Skills are what an agent knows. Reflexes are when it acts on them—without having to remember.**
 
+[![npm](https://img.shields.io/npm/v/@reflexes/cli.svg)](https://www.npmjs.com/package/@reflexes/cli) [![downloads](https://img.shields.io/npm/dw/@reflexes/cli.svg)](https://www.npmjs.com/package/@reflexes/cli)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Node >= 20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](./package.json)
 
 When you install 30+ `SKILL.md` files across `~/.agents/skills`, `~/.claude/skills`, and `~/.codex/skills`, each skill becomes a single-line hint competing for model attention. Long sessions and `/compact` push them out of context entirely.
 
 `@reflexes/cli` moves skill triggering out of model memory and into deterministic **0-token BM25 hooks**, **example-proven AST checks**, and **pre-commit gates**.
+
+![reflex route ranks installed SKILL.md files against a prompt with BM25 and picks stripe-webhooks for a webhook task and gsap-scrolltrigger for a scroll task.](docs/assets/route.gif)
 
 ---
 
