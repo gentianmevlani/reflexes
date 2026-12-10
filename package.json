@@ -32,7 +32,8 @@
   ],
   "scripts": {
     "bundle": "npx --yes esbuild@0.25.12 src/cli.js --bundle --platform=node --target=node20 --format=esm --outfile=dist/reflex.mjs --external:@ast-grep/napi --banner:js=\"import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);\"",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "eval": "node scripts/route-eval.mjs"
   },
   "dependencies": {
     "yaml": "^2.6.1"

@@ -91,6 +91,12 @@ Example `reflex route --explain` output:
 -> cinematic-scroll-storytelling  (11.82)
 ```
 
+### Routing quality
+
+Routing knows your repo's stack: in a Node repo, `cpp-testing` or `springboot-verification` rank below skills for your stack. When no skill clearly fits, nothing surfaces. Picking a wrong skill is treated as worse than picking none.
+
+`npm run eval` scores top-1 routing on 30 prompts over a mixed-ecosystem skill set (`test/fixtures/route-eval.json`). Current: 24/30, and every miss surfaces nothing rather than a wrong skill. The test suite fails if that drops.
+
 ---
 
 ## Trigger Levels
