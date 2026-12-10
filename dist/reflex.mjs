@@ -6913,14 +6913,14 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs7 = this.flowScalar(this.type);
+              const fs8 = this.flowScalar(this.type);
               if (atNextItem || it.value) {
-                map.items.push({ start, key: fs7, sep: [] });
+                map.items.push({ start, key: fs8, sep: [] });
                 this.onKeyLine = true;
               } else if (it.sep) {
-                this.stack.push(fs7);
+                this.stack.push(fs8);
               } else {
-                Object.assign(it, { key: fs7, sep: [] });
+                Object.assign(it, { key: fs8, sep: [] });
                 this.onKeyLine = true;
               }
               return;
@@ -7048,13 +7048,13 @@ var require_parser = __commonJS({
             case "scalar":
             case "single-quoted-scalar":
             case "double-quoted-scalar": {
-              const fs7 = this.flowScalar(this.type);
+              const fs8 = this.flowScalar(this.type);
               if (!it || it.value)
-                fc.items.push({ start: [], key: fs7, sep: [] });
+                fc.items.push({ start: [], key: fs8, sep: [] });
               else if (it.sep)
-                this.stack.push(fs7);
+                this.stack.push(fs8);
               else
-                Object.assign(it, { key: fs7, sep: [] });
+                Object.assign(it, { key: fs8, sep: [] });
               return;
             }
             case "flow-map-end":
@@ -7364,7 +7364,7 @@ var require_dist = __commonJS({
 
 // src/cli.js
 var import_yaml4 = __toESM(require_dist(), 1);
-import fs6 from "node:fs";
+import fs7 from "node:fs";
 import path5 from "node:path";
 import os3 from "node:os";
 import { fileURLToPath } from "node:url";
@@ -7495,19 +7495,102 @@ function scanRuleFiles({ home = os.homedir(), cwd = process.cwd(), reflexHome: r
 var STOP = new Set(`a an the and or of to in on for with by from at as is are be this that these those it its
 use used using when you your need needs want wants any all into via vs not no do does can will should must
 etc e g eg ie such also more most other like just only than then them they their there here what which who how
-skill skills agent agents claude code user users task tasks help helps make makes build builds create creates
+skill skills agent agents claude code user users task tasks help helps make makes create creates
 based including include includes work works working new add adds get gets set sets run runs time way about
 before after during over under up down out one two three per each every whenever trigger triggers activate
-activates invoke invokes proactively expert specialist specialized master mastery`.split(/\s+/));
+activates invoke invokes proactively expert specialist specialized master mastery
+everything something anything nothing sure please thanks`.split(/\s+/));
 function tokenize(text) {
   return String(text || "").toLowerCase().replace(/[^a-z0-9+#.\-\s]/g, " ").split(/[\s\-.]+/).map((t) => t.replace(/^[^a-z0-9]+|[^a-z0-9+#]+$/g, "")).filter((t) => t.length > 1 && !STOP.has(t) && !/^\d+$/.test(t)).map(stem);
 }
 function stem(t) {
-  if (t.length > 5 && t.endsWith("ing")) return t.slice(0, -3);
+  if (t.length > 6 && t.endsWith("ing")) {
+    const r = t.slice(0, -3);
+    return /([b-df-hj-np-tv-z])\1$/.test(r) && !/(ss|ll|ff|zz)$/.test(r) ? r.slice(0, -1) : r;
+  }
   if (t.length > 4 && t.endsWith("ies")) return t.slice(0, -3) + "y";
   if (t.length > 4 && t.endsWith("es") && /(ss|sh|ch|x)es$/.test(t)) return t.slice(0, -2);
   if (t.length > 3 && t.endsWith("s") && !t.endsWith("ss")) return t.slice(0, -1);
   return t;
+}
+
+// src/stack.js
+import fs2 from "node:fs";
+var MARKERS = [
+  ["package.json", "node"],
+  ["deno.json", "node"],
+  ["bun.lockb", "node"],
+  ["pyproject.toml", "python"],
+  ["requirements.txt", "python"],
+  ["setup.py", "python"],
+  ["Pipfile", "python"],
+  ["go.mod", "go"],
+  ["Cargo.toml", "rust"],
+  ["pom.xml", "jvm"],
+  ["build.gradle", "jvm"],
+  ["build.gradle.kts", "jvm"],
+  ["composer.json", "php"],
+  ["Gemfile", "ruby"],
+  ["pubspec.yaml", "dart"],
+  ["Package.swift", "swift"],
+  ["CMakeLists.txt", "cpp"],
+  ["cpanfile", "perl"],
+  ["Makefile.PL", "perl"],
+  ["mix.exs", "elixir"]
+];
+var EXT_MARKERS = [[/\.(csproj|sln|fsproj)$/, "dotnet"], [/\.xcodeproj$/, "swift"]];
+function detectStacks(cwd = process.cwd()) {
+  const stacks = /* @__PURE__ */ new Set();
+  let names = [];
+  try {
+    names = fs2.readdirSync(cwd);
+  } catch {
+    return [];
+  }
+  const have = new Set(names);
+  for (const [file, stack] of MARKERS) if (have.has(file)) stacks.add(stack);
+  for (const n of names) for (const [re, stack] of EXT_MARKERS) if (re.test(n)) stacks.add(stack);
+  return [...stacks];
+}
+var SKILL_STACKS = {
+  cpp: "cpp",
+  cmake: "cpp",
+  java: "jvm",
+  springboot: "jvm",
+  spring: "jvm",
+  quarkus: "jvm",
+  jpa: "jvm",
+  gradle: "jvm",
+  kotlin: "jvm",
+  ktor: "jvm",
+  android: "jvm",
+  python: "python",
+  django: "python",
+  fastapi: "python",
+  flask: "python",
+  pytorch: "python",
+  pytest: "python",
+  golang: "go",
+  go: "go",
+  rust: "rust",
+  cargo: "rust",
+  php: "php",
+  laravel: "php",
+  ruby: "ruby",
+  rail: "ruby",
+  swift: "swift",
+  swiftui: "swift",
+  dart: "dart",
+  flutter: "dart",
+  csharp: "dotnet",
+  dotnet: "dotnet",
+  fsharp: "dotnet",
+  perl: "perl",
+  elixir: "elixir",
+  phoenix: "elixir"
+};
+function skillStacks(nameTokens) {
+  return [...new Set(nameTokens.map((t) => SKILL_STACKS[t]).filter(Boolean))];
 }
 
 // src/compile.js
@@ -7603,6 +7686,7 @@ function compile(skills, rules = [], { overrides = {} } = {}) {
         events: [].concat(when.events || [])
       },
       hints: inferred,
+      stacks: skillStacks(tokenize(s.name.replace(/[:_]/g, " "))),
       require_before: [].concat(author.require_before || []),
       inject: author.inject === "full" ? "full" : "summary",
       cooldown: Number.isFinite(author.cooldown) ? author.cooldown : 8,
@@ -7645,24 +7729,68 @@ function compile(skills, rules = [], { overrides = {} } = {}) {
 // src/route.js
 var K1 = 1.2;
 var B = 0.75;
-function scoreAll(index, prompt2) {
-  const q = [...new Set(tokenize(prompt2))];
-  if (!q.length) return [];
+var SYNONYM_WEIGHT = 0.5;
+var OFF_STACK = 0.25;
+var ON_STACK = 1.25;
+var SYNONYMS = Object.fromEntries(Object.entries({
+  pr: "pull request review",
+  prs: "pull request review",
+  mr: "merge request review",
+  login: "auth",
+  signin: "auth",
+  signup: "auth",
+  password: "auth",
+  oauth: "auth",
+  fail: "debug error",
+  failure: "debug error",
+  broken: "debug error",
+  bug: "debug",
+  crash: "debug error",
+  flaky: "debug",
+  slow: "performance",
+  perf: "performance",
+  laggy: "performance",
+  db: "database",
+  postgres: "postgresql sql",
+  pg: "postgresql sql",
+  k8s: "kubernetes",
+  ui: "frontend",
+  css: "style",
+  a11y: "accessibility",
+  ci: "pipeline"
+}).map(([k, v]) => [tokenize(k)[0] ?? k, tokenize(v)]));
+function queryTerms(prompt2) {
+  const toks = tokenize(prompt2);
+  const terms = /* @__PURE__ */ new Map();
+  const add = (t, w, origin) => {
+    if (!terms.has(t) || terms.get(t).w < w) terms.set(t, { w, origin });
+  };
+  toks.forEach((t, i) => {
+    add(t, 1, t);
+    if (i + 1 < toks.length) add(t + toks[i + 1], 1, t);
+    for (const s of SYNONYMS[t] || []) add(s, SYNONYM_WEIGHT, t);
+  });
+  return terms;
+}
+function scoreAll(index, prompt2, { stacks = detectStacks() } = {}) {
+  const q = queryTerms(prompt2);
+  if (!q.size) return [];
   const N = index.count;
+  const repo = new Set(stacks);
   const out = [];
   for (const e of index.entries) {
     if (e.level === "off") continue;
     const tf = {};
     for (const t of e.tokens) tf[t] = (tf[t] || 0) + 1;
     let score = 0;
-    const matched = [];
-    for (const t of q) {
+    const matched = /* @__PURE__ */ new Set();
+    for (const [t, { w, origin }] of q) {
       const f = tf[t];
       if (!f) continue;
       const n = index.df[t] || 0;
       const idf = Math.log(1 + (N - n + 0.5) / (n + 0.5));
-      score += idf * (f * (K1 + 1) / (f + K1 * (1 - B + B * e.tokens.length / index.avgLen)));
-      matched.push(t);
+      score += w * idf * (f * (K1 + 1) / (f + K1 * (1 - B + B * e.tokens.length / index.avgLen)));
+      matched.add(origin);
     }
     const lowered = String(prompt2).toLowerCase();
     let explicit = false;
@@ -7672,12 +7800,16 @@ function scoreAll(index, prompt2) {
         score += 4;
       }
     }
-    if (score > 0) out.push({ id: e.id, score, matched, explicit, entry: e });
+    const offStack = repo.size > 0 && (e.stacks || []).length > 0 && !e.stacks.some((s) => repo.has(s));
+    const onStack = repo.size > 0 && (e.stacks || []).some((s) => repo.has(s));
+    if (offStack && !explicit) score *= OFF_STACK;
+    else if (onStack) score *= ON_STACK;
+    if (score > 0) out.push({ id: e.id, score, matched: [...matched], explicit, offStack, entry: e });
   }
   return out.sort((a, b) => b.score - a.score);
 }
-function route(index, prompt2, { top = 3, minScore = 6, ratio = 0.6 } = {}) {
-  const ranked = scoreAll(index, prompt2);
+function route(index, prompt2, { top = 3, minScore = 6, ratio = 0.6, stacks } = {}) {
+  const ranked = scoreAll(index, prompt2, stacks ? { stacks } : void 0);
   if (!ranked.length) return [];
   const best = ranked[0].score;
   return ranked.filter((r) => r.explicit || r.score >= minScore && r.matched.length >= 2 && r.score >= best * ratio).slice(0, top);
@@ -7751,7 +7883,7 @@ function report(events, { window = 3 } = {}) {
 }
 
 // src/state.js
-import fs2 from "node:fs";
+import fs3 from "node:fs";
 import path2 from "node:path";
 import os2 from "node:os";
 function reflexHome() {
@@ -7762,48 +7894,48 @@ var logPath = () => path2.join(reflexHome(), "log.jsonl");
 var sessionPath = (id) => path2.join(reflexHome(), "sessions", `${String(id).replace(/[^\w.-]/g, "_")}.json`);
 function loadIndex() {
   try {
-    return JSON.parse(fs2.readFileSync(indexPath(), "utf8"));
+    return JSON.parse(fs3.readFileSync(indexPath(), "utf8"));
   } catch {
     return null;
   }
 }
 function saveIndex(index) {
-  fs2.mkdirSync(reflexHome(), { recursive: true });
-  fs2.writeFileSync(indexPath(), JSON.stringify(index));
+  fs3.mkdirSync(reflexHome(), { recursive: true });
+  fs3.writeFileSync(indexPath(), JSON.stringify(index));
 }
 function loadSession(id) {
   try {
-    return JSON.parse(fs2.readFileSync(sessionPath(id), "utf8"));
+    return JSON.parse(fs3.readFileSync(sessionPath(id), "utf8"));
   } catch {
     return { id, turn: 0, surfaced: {}, used: {}, candidates: [] };
   }
 }
 function saveSession(s) {
   const p = sessionPath(s.id);
-  fs2.mkdirSync(path2.dirname(p), { recursive: true });
-  fs2.writeFileSync(p, JSON.stringify(s));
+  fs3.mkdirSync(path2.dirname(p), { recursive: true });
+  fs3.writeFileSync(p, JSON.stringify(s));
 }
 function log(event) {
   try {
-    fs2.mkdirSync(reflexHome(), { recursive: true });
-    fs2.appendFileSync(logPath(), JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), ...event }) + "\n");
+    fs3.mkdirSync(reflexHome(), { recursive: true });
+    fs3.appendFileSync(logPath(), JSON.stringify({ ts: (/* @__PURE__ */ new Date()).toISOString(), ...event }) + "\n");
   } catch {
   }
 }
 function readLog() {
   try {
-    return fs2.readFileSync(logPath(), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    return fs3.readFileSync(logPath(), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   } catch {
     return [];
   }
 }
 
 // src/engine.js
-import fs4 from "node:fs";
+import fs5 from "node:fs";
 
 // src/checks.js
 var import_yaml2 = __toESM(require_dist(), 1);
-import fs3 from "node:fs";
+import fs4 from "node:fs";
 import path3 from "node:path";
 import { createRequire } from "node:module";
 var require2 = createRequire(import.meta.url);
@@ -7888,7 +8020,7 @@ function loadCheckFiles(dirs) {
   for (const dir of dirs) {
     let files;
     try {
-      files = fs3.readdirSync(dir);
+      files = fs4.readdirSync(dir);
     } catch {
       continue;
     }
@@ -7896,7 +8028,7 @@ function loadCheckFiles(dirs) {
       if (!/\.ya?ml$/.test(f)) continue;
       const source = path3.join(dir, f);
       try {
-        const doc = import_yaml2.default.parse(fs3.readFileSync(source, "utf8"));
+        const doc = import_yaml2.default.parse(fs4.readFileSync(source, "utf8"));
         if (!doc?.skill || !Array.isArray(doc.checks)) continue;
         for (const c of doc.checks) out.push(normalizeCheck(c, doc.skill, source));
       } catch {
@@ -7945,7 +8077,7 @@ function checksForFile(checks, filePath) {
 function checkFile(checks, filePath) {
   let src;
   try {
-    src = fs3.readFileSync(filePath, "utf8");
+    src = fs4.readFileSync(filePath, "utf8");
   } catch {
     return [];
   }
@@ -7983,7 +8115,7 @@ function onCooldown(session, e) {
 }
 function body(e) {
   try {
-    const text = fs4.readFileSync(e.file, "utf8");
+    const text = fs5.readFileSync(e.file, "utf8");
     return (parseFrontmatter(text)?.body ?? text).trim();
   } catch {
     return null;
@@ -8186,7 +8318,7 @@ function hooksConfig(command) {
 
 // src/generate.js
 var import_yaml3 = __toESM(require_dist(), 1);
-import fs5 from "node:fs";
+import fs6 from "node:fs";
 import { spawnSync } from "node:child_process";
 var FORMAT = `Output ONLY one fenced \`\`\`yaml block with this shape:
 
@@ -8247,7 +8379,7 @@ function extractYaml(out) {
   return import_yaml3.default.parse(m ? m[1] : out);
 }
 function generateChecks(skill, { call = callModel, rounds = 2, model } = {}) {
-  const text = fs5.readFileSync(skill.file, "utf8");
+  const text = fs6.readFileSync(skill.file, "utf8");
   const body2 = parseFrontmatter(text)?.body ?? text;
   let doc = extractYaml(call(prompt(skill.id, body2), { model }));
   const kept = [];
@@ -8269,7 +8401,7 @@ function generateChecks(skill, { call = callModel, rounds = 2, model } = {}) {
 }
 function writeCheckFile(file, skillId, checks, meta = {}) {
   const doc = { skill: skillId, generated: { by: "reflex checks generate", at: (/* @__PURE__ */ new Date()).toISOString(), ...meta }, checks };
-  fs5.writeFileSync(file, import_yaml3.default.stringify(doc, { lineWidth: 0 }));
+  fs6.writeFileSync(file, import_yaml3.default.stringify(doc, { lineWidth: 0 }));
 }
 
 // src/mcp.js
@@ -8412,7 +8544,7 @@ var flag = (name, def) => {
 function checkDirs(cwd) {
   let installs = [];
   try {
-    installs = fs6.readdirSync(path5.join(cwd, ".abilities")).map((d) => path5.join(cwd, ".abilities", d, "checks"));
+    installs = fs7.readdirSync(path5.join(cwd, ".abilities")).map((d) => path5.join(cwd, ".abilities", d, "checks"));
   } catch {
   }
   return [
@@ -8430,7 +8562,7 @@ function doCompile({ quiet = false, cwd = process.cwd(), home = os3.homedir() } 
   const rules = scanRuleFiles({ cwd, home, reflexHome: reflexHome() });
   let overrides = {};
   try {
-    overrides = import_yaml4.default.parse(fs6.readFileSync(path5.join(reflexHome(), "overrides.yaml"), "utf8")) || {};
+    overrides = import_yaml4.default.parse(fs7.readFileSync(path5.join(reflexHome(), "overrides.yaml"), "utf8")) || {};
   } catch {
   }
   const index = compile(skills, rules, { overrides });
@@ -8462,7 +8594,7 @@ function isStale(index, cwd = process.cwd(), home = os3.homedir()) {
   ];
   for (const p of watched) {
     try {
-      if (fs6.statSync(p).mtimeMs > built) return true;
+      if (fs7.statSync(p).mtimeMs > built) return true;
     } catch {
     }
   }
@@ -8489,8 +8621,8 @@ function doInit({ cwd = process.cwd(), home = os3.homedir(), isGlobal = false, d
   const commandStr = isGlobal ? `node "${targetBin}" hook claude-code` : 'node ".reflex/bin/reflex.mjs" hook claude-code';
   const incoming = hooksConfig(commandStr);
   let currentSettings = {};
-  if (fs6.existsSync(settingsFile)) {
-    const raw = fs6.readFileSync(settingsFile, "utf8").trim();
+  if (fs7.existsSync(settingsFile)) {
+    const raw = fs7.readFileSync(settingsFile, "utf8").trim();
     if (raw) {
       try {
         currentSettings = JSON.parse(raw);
@@ -8501,28 +8633,28 @@ function doInit({ cwd = process.cwd(), home = os3.homedir(), isGlobal = false, d
   }
   const merged = mergeHooksConfig(currentSettings, incoming);
   const bundledCandidate = path5.join(PKG_ROOT, "dist", "reflex.mjs");
-  const binSource = fs6.existsSync(bundledCandidate) ? bundledCandidate : SELF_FILE;
+  const binSource = fs7.existsSync(bundledCandidate) ? bundledCandidate : SELF_FILE;
   if (dryRun) {
     console.log(`[dry-run] Would copy self-contained router -> ${targetBin}`);
     console.log(`[dry-run] Would merge Reflexes hooks -> ${settingsFile}`);
     console.log(JSON.stringify(incoming, null, 2));
     return;
   }
-  fs6.mkdirSync(path5.dirname(targetBin), { recursive: true });
-  fs6.copyFileSync(binSource, targetBin);
-  fs6.chmodSync(targetBin, 493);
+  fs7.mkdirSync(path5.dirname(targetBin), { recursive: true });
+  fs7.copyFileSync(binSource, targetBin);
+  fs7.chmodSync(targetBin, 493);
   const shippedChecksDir = path5.join(PKG_ROOT, "checks");
   const targetChecksDir = isGlobal ? path5.join(reflexHome(), "checks") : path5.join(cwd, ".reflex", "checks");
-  if (fs6.existsSync(shippedChecksDir)) {
-    fs6.mkdirSync(targetChecksDir, { recursive: true });
-    for (const f of fs6.readdirSync(shippedChecksDir)) {
+  if (fs7.existsSync(shippedChecksDir)) {
+    fs7.mkdirSync(targetChecksDir, { recursive: true });
+    for (const f of fs7.readdirSync(shippedChecksDir)) {
       if (!/\.ya?ml$/.test(f)) continue;
       const dest = path5.join(targetChecksDir, f);
-      if (!fs6.existsSync(dest)) fs6.copyFileSync(path5.join(shippedChecksDir, f), dest);
+      if (!fs7.existsSync(dest)) fs7.copyFileSync(path5.join(shippedChecksDir, f), dest);
     }
   }
-  fs6.mkdirSync(path5.dirname(settingsFile), { recursive: true });
-  fs6.writeFileSync(settingsFile, JSON.stringify(merged, null, 2) + "\n");
+  fs7.mkdirSync(path5.dirname(settingsFile), { recursive: true });
+  fs7.writeFileSync(settingsFile, JSON.stringify(merged, null, 2) + "\n");
   const index = doCompile({ quiet: true, cwd, home });
   console.log(`Initialized Reflexes (${isGlobal ? "global" : "project"}):`);
   console.log(`  router:   ${targetBin}`);
@@ -8641,7 +8773,7 @@ async function main() {
         }
         const { kept, dropped } = generateChecks(skill, { model: flag("model") === true ? void 0 : flag("model") });
         const outDir = flag("out", path5.join(reflexHome(), "checks"));
-        fs6.mkdirSync(outDir, { recursive: true });
+        fs7.mkdirSync(outDir, { recursive: true });
         const file = path5.join(outDir, `${skill.id.replace(/[:/]/g, "__")}.yaml`);
         writeCheckFile(file, skill.id, kept, { dropped });
         console.log(`kept ${kept.length} validated checks -> ${file}`);

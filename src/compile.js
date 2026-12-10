@@ -1,5 +1,6 @@
 // Compile skills (+ author reflex blocks + rule files) into one index the hooks read.
 import { tokenize } from './text.js';
+import { skillStacks } from './stack.js';
 
 const LEVELS = ['off', 'route', 'nudge', 'require', 'always'];
 
@@ -104,6 +105,7 @@ export function compile(skills, rules = [], { overrides = {} } = {}) {
         events: [].concat(when.events || []),
       },
       hints: inferred,
+      stacks: skillStacks(tokenize(s.name.replace(/[:_]/g, ' '))),
       require_before: [].concat(author.require_before || []),
       inject: author.inject === 'full' ? 'full' : 'summary',
       cooldown: Number.isFinite(author.cooldown) ? author.cooldown : 8,
